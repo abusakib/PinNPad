@@ -20,9 +20,11 @@ similar to the SamacSys Library Loader.
 
 ## See it in action
 
-<!-- VIDEO: on GitHub, click the pencil (Edit) on this README, drag your .mp4 file onto this line and
-     wait until the upload finishes. GitHub replaces it with a link that plays the video right here.
-     Free accounts: up to 10 MB per video. Then delete this comment. -->
+**Video tutorials** (about 2 minutes each): datasheet → Extract → check → into your EDA tool.
+
+| [KiCad import](docs/tutorials/kicad.md#video) | [Altium import](docs/tutorials/altium.md#video) |
+|---|---|
+| [![KiCad video tutorial](docs/tutorials/images/kicad-video.png)](docs/videos/PinNPad_KiCad.mp4) | [![Altium video tutorial](docs/tutorials/images/altium-video.png)](docs/videos/PinNPad_Altium.mp4) |
 
 *Datasheet → Extract → check → Save to library → ADD TO DESIGN in Altium.*
 
@@ -101,7 +103,7 @@ Windows may say *"Windows protected your PC"* because the installer is not code-
 | Topic | |
 |---|---|
 | [**User Manual**](docs/user-manual.md) | Start here: from installation to a finished part, step by step |
-| [Tutorials](docs/tutorials/README.md) | KiCad, Altium and Allegro, with screenshots |
+| [Tutorials](docs/tutorials/README.md) | KiCad and Altium videos; KiCad, Altium and Allegro step by step |
 | [Installation](docs/installation.md) | Installer, AI setup, update, uninstall, running from source |
 | [Using PinNPad Studio](docs/studio.md) | The workflow, every panel, saving |
 | [AI extraction](docs/extraction.md) | Claude Code, Codex CLI, copy/paste, offline; privacy and cost |

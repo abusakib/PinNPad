@@ -3,11 +3,11 @@
 Step-by-step tutorials with screenshots, one per EDA tool. Each takes one real part from datasheet to
 board.
 
-| Tutorial | Example part | Status |
+| Tutorial | Video | Written steps |
 |---|---|---|
-| [KiCad](kicad.md) | *(to be chosen)* | to be written |
-| [Altium Designer](altium.md) | *(to be chosen)* | to be written |
-| [Allegro / OrCAD PCB](allegro.md) | *(to be chosen)* | to be written |
+| [KiCad](kicad.md) | [▶ Watch (1:37)](../videos/PinNPad_KiCad.mp4) | to be written |
+| [Altium Designer](altium.md) | [▶ Watch (2:13)](../videos/PinNPad_Altium.mp4) | to be written |
+| [Allegro / OrCAD PCB](allegro.md) | to come | to be written |
 
 New to PinNPad? Read the [User Manual](../user-manual.md) first.
 

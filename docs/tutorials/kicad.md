@@ -6,6 +6,14 @@
 **Time:** about 10 minutes. **Tested with:** KiCad *(8 / 9)*, PinNPad Studio *(version)*.
 **Example part:** *(part number, package, datasheet link)*
 
+## Video
+
+The whole flow in 1:37: open the datasheet, Extract, check footprint, symbol and 3D, then import the part into KiCad.
+
+[![PinNPad KiCad video tutorial](images/kicad-video.png)](../videos/PinNPad_KiCad.mp4)
+
+[▶ Watch the video](../videos/PinNPad_KiCad.mp4) (MP4, 1:37). On GitHub, click it and then *View raw* if it does not start playing.
+
 ## Before you start
 
 - PinNPad Studio installed ([Installation](../installation.md)).

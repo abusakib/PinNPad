@@ -6,6 +6,14 @@
 **Time:** about 10 minutes. **Tested with:** Altium Designer *(26.x)*, PinNPad Studio *(version)*.
 **Example part:** *(part number, package, datasheet link)*
 
+## Video
+
+The whole flow in 2:13: open the datasheet, Extract, check footprint, symbol and 3D, then import the part into Altium.
+
+[![PinNPad Altium video tutorial](images/altium-video.png)](../videos/PinNPad_Altium.mp4)
+
+[▶ Watch the video](../videos/PinNPad_Altium.mp4) (MP4, 2:13). On GitHub, click it and then *View raw* if it does not start playing.
+
 ## Before you start
 
 - PinNPad Studio installed ([Installation](../installation.md)).
