@@ -1,0 +1,16 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0), mask=0x3f, flags=0x0, OS=0x40004,
+                    fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+      StringStruct('CompanyName', 'PinNPad (open source, MIT)'),
+      StringStruct('FileDescription', 'PinNPad Studio - datasheet to KiCad, Altium and Allegro library parts'),
+      StringStruct('FileVersion', '1.0.0'),
+      StringStruct('InternalName', 'PinNPad Studio'),
+      StringStruct('LegalCopyright', 'Copyright (c) Md. Abu Sakib Mozumder, MIT License'),
+      StringStruct('OriginalFilename', 'PinNPad Studio.exe'),
+      StringStruct('ProductName', 'PinNPad Studio'),
+      StringStruct('ProductVersion', '1.0.0')])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)

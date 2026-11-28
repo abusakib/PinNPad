@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<title>PinNPad</title>
+<defs><linearGradient id="pp-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252a33"/><stop offset="1" stop-color="#111419"/></linearGradient>
+<linearGradient id="pp-cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c870"/><stop offset="1" stop-color="#c8872b"/></linearGradient></defs>
+<rect x="8" y="8" width="240" height="240" rx="52" fill="url(#pp-bg)"/>
+<g stroke="#eceef2" stroke-width="11" stroke-linecap="round"><line x1="46" y1="88" x2="90" y2="88"/><line x1="46" y1="128" x2="90" y2="128"/><line x1="46" y1="168" x2="90" y2="168"/></g>
+<g fill="#eceef2"><circle cx="44" cy="88" r="10"/><circle cx="44" cy="128" r="10"/><circle cx="44" cy="168" r="10"/></g>
+<path d="M96 56H146L168 78V200H96Z" fill="#eceef2"/><path d="M146 56V78H168Z" fill="#aeb5bf"/>
+<g stroke="#7d8692" stroke-width="7" stroke-linecap="round"><line x1="110" y1="102" x2="152" y2="102"/><line x1="110" y1="120" x2="140" y2="120"/></g>
+<circle cx="114" cy="78" r="7" fill="#c8872b"/>
+<g fill="url(#pp-cu)"><rect x="176" y="74" width="42" height="28" rx="7"/><rect x="176" y="114" width="42" height="28" rx="7"/><rect x="176" y="154" width="42" height="28" rx="7"/></g>
+</svg>

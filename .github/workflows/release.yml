@@ -1,0 +1,76 @@
+# Builds "PinNPad Studio.exe" and the Windows installer on GitHub's Windows machines.
+# - Every push to main / pull request: build and keep the installer as a downloadable artifact (Actions tab).
+# - A version tag (git tag v1.0.0 && git push --tags): also create a GitHub Release with the installer attached.
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create the release for tags
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Studio/requirements.txt pyinstaller cascadio numpy
+
+      - name: Build PinNPad Studio.exe
+        working-directory: installer
+        run: |
+          python -m PyInstaller --noconfirm --clean PinNPad_Studio.spec
+          python collect_licenses.py "dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt"
+          copy ..\THIRD_PARTY_NOTICES.md "dist\PinNPad Studio\"
+
+      - name: Test the exe (PDF text and images, STEP 3D preview, save, export)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File installer\test\test_exe.ps1 -Exe "installer\dist\PinNPad Studio\PinNPad Studio.exe" -Python python -RequireStep
+          if ($LASTEXITCODE -ne 0) { throw "the exe failed the smoke test" }
+
+      - name: Test the Codex setup script in Windows PowerShell 5.1 (download path, no npm / PowerShell 7)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Studio\app\tools\install-codex.ps1 -ForceGitHub -NoLogin
+          if ($LASTEXITCODE -ne 0) { throw "install-codex.ps1 failed" }
+          & "$env:LOCALAPPDATA\Programs\Codex\codex.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "codex.exe does not run" }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        working-directory: installer
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found" }
+          & $iscc.FullName PinNPad.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PinNPad-Setup
+          path: installer/Output/*.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/Output/*.exe
+            installer/dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt
+          generate_release_notes: true
