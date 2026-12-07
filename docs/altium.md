@@ -17,7 +17,7 @@ chose, pointed it at Studio, and set the libraries (PinNPad's `PinNPad.SchLib` /
 2. Check the three paths at the bottom of the loader window (library folder, schematic library,
    PCB library). They come from `PinNPad_config.ini`; change them there or in the window.
 
-**Running from source** instead of the installer: start Studio once (it writes the PinNPad
+**Running from source** instead of the installer: open the project under `integrations/altium/` and start Studio once (it writes the PinNPad
 folder path into `Altium Loader\PinNPadLoader.vbs`), then create `<folder>\PinNPad.SchLib` and
 `<folder>\PinNPad.PcbLib` (*File > New > Library*) or set `altium_schlib` / `altium_pcblib` in
 `PinNPad_config.ini`.

@@ -82,7 +82,7 @@ in blue.
 Running from source, install it with the **Install STEP viewer** button or:
 
 ```
-Studio\.venv\Scripts\python.exe -m pip install cascadio numpy
+.venv\Scripts\python.exe -m pip install cascadio numpy
 ```
 
 For through-hole and slotted pads, the board in the preview is 1.6 mm thick and has real holes,

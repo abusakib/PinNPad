@@ -121,28 +121,16 @@ Windows may say *"Windows protected your PC"* because the installer is not code-
 
 ## Repository layout
 
-```
+```text
 PinNPad/
-├─ LICENSE, THIRD_PARTY_NOTICES.md
-├─ PinNPad_config.ini          settings shared by Studio and the Altium Loader
-├─ Studio/                    local web app (Python + Flask, plain JavaScript UI, no build step)
-│   ├─ Start PinNPad Studio.bat   run from source
-│   ├─ PinNPad_Studio.pyw, requirements.txt
-│   └─ app/
-│       ├─ server.py          PDF reading, AI tools, STEP preview, file writing, library
-│       ├─ tools/             AI setup scripts (Claude Code, Codex)
-│       └─ static/
-│           ├─ index.html     page layout
-│           ├─ css/studio.css
-│           └─ js/            one file per area (see docs/architecture.md)
-├─ Altium Loader/             VBScript loader window for Altium Designer
-│   └─ PinNPad_Loader.PrjScr, PinNPadLoader.vbs, PinNPadLoader.dfm
-├─ installer/                 Windows .exe and installer (PyInstaller + Inno Setup)
-│   ├─ build_exe.bat, PinNPad.iss, PinNPad_Studio.spec, collect_licenses.py
-│   ├─ default-libs/          PinNPad.SchLib / PinNPad.PcbLib installed for new users
-│   └─ test/                  end-to-end test of the built exe
-├─ docs/                      user and developer documentation, screenshots
-└─ .github/                   issue templates, build-and-release workflow
+- src/pinnpad/           Studio Python package and browser assets
+- integrations/altium/   Altium script project, form and loader
+- packaging/windows/     PyInstaller, Inno Setup and default libraries
+- scripts/               Source launcher and Windows build entry point
+- tests/                 Unit, HTTP, geometry and executable regression checks
+- docs/                  Documentation and tutorials
+- pyproject.toml         Package metadata and dependencies
+- AGENTS.md              Repository instructions
 ```
 
 ## Always check before you order boards

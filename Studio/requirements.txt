@@ -1,4 +1,0 @@
-flask>=3.0
-pdfplumber>=0.11
-pypdfium2>=4.0
-pywebview>=5.0       # own window (Edge WebView2 on Windows); without it Studio opens in the web browser

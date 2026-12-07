@@ -60,4 +60,4 @@ The whole flow in 2:13: open the datasheet, Extract, check footprint, symbol and
 
 ## More
 
-[Altium reference](../altium.md) · [Loader README](../../Altium%20Loader/README.md) · [User Manual](../user-manual.md)
+[Altium reference](../altium.md) · [Loader README](../../integrations/altium/README.md) · [User Manual](../user-manual.md)

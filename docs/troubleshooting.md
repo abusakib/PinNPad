@@ -83,8 +83,8 @@ If `where.exe` shows another folder (some PCs set a `HOME` variable elsewhere), 
 | Problem | Fix |
 |---|---|
 | `python` not found | Install Python 3.12 or 3.13 (64-bit) with *Add python.exe to PATH* |
-| Studio stopped working after moving the folder | Delete `Studio\.venv` and start Studio again |
-| *No module named 'numpy'* | `Studio\.venv\Scripts\python.exe -m pip install numpy` |
+| Studio stopped working after moving the folder | Delete `.venv` and start Studio again |
+| *No module named 'numpy'* | `.venv\Scripts\python.exe -m pip install numpy` |
 
 When reporting a problem, include the error text, the log file, your Windows, Altium/KiCad and
 PinNPad versions and, if possible, a link to the datasheet.

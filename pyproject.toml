@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinnpad"
+dynamic = ["version"]
+description = "Generate PCB library parts from component datasheets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = ["flask>=3.0", "pdfplumber>=0.11", "pypdfium2>=4.0", "pywebview>=5.0"]
+
+[project.optional-dependencies]
+step = ["cascadio", "numpy"]
+build = ["pyinstaller"]
+
+[project.scripts]
+pinnpad = "pinnpad.bootstrap:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "pinnpad.__version__"}
+
+[tool.setuptools.package-data]
+pinnpad = ["static/**/*", "resources/**/*"]

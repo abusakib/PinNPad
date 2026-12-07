@@ -14,7 +14,7 @@
    right panel can be edited and the preview and checks update immediately.
 5. Choose the **Output** (KiCad, Altium, Allegro or several) and press the main button: **Send to
    KiCad**, **Send to Altium** or **Send to Allegro** for one tool, **Save to library** for several.
-   Or **Export .zip** for a single part. The LIBRARY panel shows only the options of the chosen tools ([KiCad](kicad.md), [Altium](../Altium%20Loader/README.md), [Allegro](allegro.md)).
+   Or **Export .zip** for a single part. The LIBRARY panel shows only the options of the chosen tools ([KiCad](kicad.md), [Altium](../integrations/altium/README.md), [Allegro](allegro.md)).
 
 **New blank part** starts without a datasheet: pick a package family and type the values.
 

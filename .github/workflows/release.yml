@@ -26,25 +26,37 @@ jobs:
       - name: Install build tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r Studio/requirements.txt pyinstaller cascadio numpy
+          python -m pip install ".[build,step]"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit, HTTP, and footprint geometry tests
+        run: |
+          python -m unittest discover -s tests/unit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests/integration
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test tests/geometry/footprints.test.cjs
 
       - name: Build PinNPad Studio.exe
-        working-directory: installer
+        working-directory: packaging/windows
         run: |
           python -m PyInstaller --noconfirm --clean PinNPad_Studio.spec
-          python collect_licenses.py "dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt"
-          copy ..\THIRD_PARTY_NOTICES.md "dist\PinNPad Studio\"
+          python ../../scripts/collect_licenses.py "dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt"
+          copy ..\..\THIRD_PARTY_NOTICES.md "dist\PinNPad Studio\"
 
       - name: Test the exe (PDF text and images, STEP 3D preview, save, export)
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File installer\test\test_exe.ps1 -Exe "installer\dist\PinNPad Studio\PinNPad Studio.exe" -Python python -RequireStep
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests\e2e\test_exe.ps1 -Exe "packaging\windows\dist\PinNPad Studio\PinNPad Studio.exe" -Python python -RequireStep
           if ($LASTEXITCODE -ne 0) { throw "the exe failed the smoke test" }
 
       - name: Test the Codex setup script in Windows PowerShell 5.1 (download path, no npm / PowerShell 7)
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File Studio\app\tools\install-codex.ps1 -ForceGitHub -NoLogin
+          powershell -NoProfile -ExecutionPolicy Bypass -File src\pinnpad\resources\ai_setup\install-codex.ps1 -ForceGitHub -NoLogin
           if ($LASTEXITCODE -ne 0) { throw "install-codex.ps1 failed" }
           & "$env:LOCALAPPDATA\Programs\Codex\codex.exe" --version
           if ($LASTEXITCODE -ne 0) { throw "codex.exe does not run" }
@@ -53,7 +65,7 @@ jobs:
         run: choco install innosetup --no-progress -y
 
       - name: Build installer
-        working-directory: installer
+        working-directory: packaging/windows
         shell: pwsh
         run: |
           $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -64,13 +76,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: PinNPad-Setup
-          path: installer/Output/*.exe
+          path: packaging/windows/Output/*.exe
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            installer/Output/*.exe
-            installer/dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt
+            packaging/windows/Output/*.exe
+            packaging/windows/dist/PinNPad Studio/THIRD_PARTY_LICENSES.txt
           generate_release_notes: true

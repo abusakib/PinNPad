@@ -11,7 +11,7 @@ notices. It is not legal advice.
 Symbols, footprints, 3D models, `.ppart`/spec files and libraries that you make with PinNPad are
 **your own work**. The MIT License covers PinNPad's source code, not the parts it produces. Use
 them in open or closed designs, commercially or not. The default libraries
-(`installer/default-libs/PinNPad.SchLib`, `PinNPad.PcbLib`) are empty starter libraries,
+(`packaging/windows/default-libs/PinNPad.SchLib`, `PinNPad.PcbLib`) are empty starter libraries,
 MIT licensed like the rest of the project.
 
 ## Software included in PinNPad Studio.exe
@@ -19,7 +19,7 @@ MIT licensed like the rest of the project.
 The Windows build (`PinNPad Studio.exe` and `PinNPad-Setup-<version>.exe`) contains the packages
 below. The exact versions and the **full licence texts** are in `THIRD_PARTY_LICENSES.txt` next to
 the installed exe, in each GitHub release, and in Studio under *Settings › About & licences*.
-That file is generated during every build by `installer/collect_licenses.py`.
+That file is generated during every build by `scripts/collect_licenses.py`.
 
 | Component | Used for | Licence |
 |---|---|---|
@@ -40,7 +40,7 @@ That file is generated during every build by `installer/collect_licenses.py`.
 | Microsoft WebView2 SDK files (inside pywebview) | Studio's window on Windows; the WebView2 runtime itself is part of Windows 10/11 and not included | Microsoft's licence for the WebView2 SDK (see `THIRD_PARTY_LICENSES.txt`) |
 | PyInstaller bootloader | starts the exe | GPL-2.0 with the bootloader exception (allows distribution under any licence) |
 
-Running from source (`Studio\Start PinNPad Studio.bat`) installs the same packages from PyPI
+Running from source (`scripts\start_studio.bat`) installs the same packages from PyPI
 under their own licences; nothing is redistributed by PinNPad in that case.
 
 ### Open CASCADE Technology
@@ -53,7 +53,7 @@ Exception 1.0: <https://dev.opencascade.org/resources/licensing>.
 - OCCT source: <https://github.com/Open-Cascade-SAS/OCCT>
 - cascadio (which builds OCCT into its wheel): <https://github.com/mikedh/cascadio>
 - PinNPad's complete source and build scripts are in this repository, so you can rebuild the exe
-  with a modified OCCT or cascadio (`installer/build_exe.bat`).
+  with a modified OCCT or cascadio (`scripts/build_windows.bat`).
 - **Source offer:** on request, the maintainer provides the exact OCCT and cascadio source used
   for a release, for at least three years after that release. Open an issue to ask.
 
@@ -65,7 +65,7 @@ a box.
 PinNPad does **not** contain or redistribute Claude Code, Codex CLI or any AI model.
 
 - *Settings › AI connections* and the installer run setup scripts
-  (`Studio/app/tools/install-claude.ps1`, `install-codex.ps1`) that download the tools from their
+  (`src/pinnpad/resources/ai_setup/install-claude.ps1`, `install-codex.ps1`) that download the tools from their
   official sources (claude.ai, chatgpt.com, github.com/openai/codex) onto the user's computer.
 - Each user signs in with **their own** Claude or ChatGPT account on Anthropic's or OpenAI's page.
   PinNPad never sees passwords or tokens.
@@ -81,7 +81,7 @@ the installers it produces may be distributed.
 
 ## Allegro padstack scripts
 
-The Padstack Editor script commands written by `Studio/app/static/js/allegro.js` follow the
+The Padstack Editor script commands written by `src/pinnpad/static/js/exporters/allegro.js` follow the
 recorded-script approach of
 [KiCad-to-Allegro-Footprint-Converter](https://github.com/Kononenko-K/kicad-to-allegro-footprint-converter)
 by Kirill Kononenko, MIT License, Copyright (c) 2026 Kirill Kononenko. PinNPad's code is its own

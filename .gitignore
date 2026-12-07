@@ -14,8 +14,8 @@ specs/
 *.SchLib
 *.PcbLib
 # ...except PinNPad's default libraries, bundled by the installer
-!installer/default-libs/*.SchLib
-!installer/default-libs/*.PcbLib
+!packaging/windows/default-libs/*.SchLib
+!packaging/windows/default-libs/*.PcbLib
 *.zip
 
 # Altium / editors
@@ -28,7 +28,15 @@ Thumbs.db
 desktop.ini
 
 # installer build output
-installer/.build-venv/
-installer/build/
-installer/dist/
-installer/Output/
+packaging/windows/.build-venv/
+packaging/windows/build/
+packaging/windows/dist/
+packaging/windows/Output/
+
+# Local packaging and settings
+.tmp/
+/dist/
+/build/
+*.egg-info/
+/PinNPad_config.ini
+/THIRD_PARTY_LICENSES.txt

@@ -14,7 +14,7 @@ altium_pcblib =                     ; optional: existing PcbLib to add parts to
 place_on_schematic = true           ; loader: place the part after adding it
 
 [altium]
-altium_loader = D:\PCB\Altium Loader  ; folder of PinNPad_Loader.PrjScr (empty = "Altium Loader" next to the ini)
+altium_loader = D:\PCB\Altium Loader  ; folder of PinNPad_Loader.PrjScr (empty = the source or installed loader default)
 ```
 
 The installed version keeps `PinNPad_config.ini` in the install folder

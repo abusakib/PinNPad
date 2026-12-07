@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinNPad Studio</title>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="stylesheet" href="css/studio.css">
+</head><body class="nopart">
+<header>
+ <div class="brand" id="brand" title="Start over: an empty window (save the part first if you want to keep it)" role="button" tabindex="0" style="cursor:pointer"><img src="img/logo.svg" alt="" width="22" height="22"><span>Pin<span class="amp">N</span>Pad <span class="studio">Studio</span></span></div>
+ <button class="pnl" id="tglL" title="Datasheet and extraction panel" aria-controls="leftPanel" aria-expanded="false">☰ Datasheet</button>
+ <div class="sep"></div>
+ <div class="tf" title="Part"><span class="tfl">Part</span><input id="pn" placeholder="Part number" autocomplete="off" title="Type a part number and press Enter to find its datasheet"><button id="findBtn" class="findbtn" title="Find datasheet: search by part number and download it" aria-label="Find datasheet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div>
+ <div class="tf" title="Package"><span class="tfl">Package</span><input id="pkg" placeholder="e.g. VQFN-16" autocomplete="off"></div>
+ <div class="tf" title="Extraction"><span class="tfl">Extraction</span><select id="mode" title="How the datasheet is read: Claude Code (your Pro/Max login), ChatGPT (Codex CLI, your ChatGPT login), a Claude API key, a prompt you copy into a chat, or offline (text tables only)"><option value="claude_code">Claude Code</option><option value="codex">ChatGPT (Codex)</option><option value="api">Claude API key</option><option value="manual">Copy prompt (chat)</option><option value="offline">Offline</option></select></div>
+ <button class="primary" id="goAI" disabled>Extract</button><button id="stop" hidden>Stop</button><button id="goOff" hidden></button>
+ <div class="grow"></div>
+ <button id="newPart">New blank part</button><button id="libBtn" title="Parts saved in your library folder">Library</button>
+ <div class="tf" title="Output"><span class="tfl">Output</span><select id="target" title="Which tools the part is made for: KiCad, Altium, Allegro / OrCAD PCB, KiCad + Altium, or all three"><option value="kicad">KiCad</option><option value="altium">Altium</option><option value="allegro">Allegro / OrCAD PCB</option><option value="both">KiCad + Altium</option><option value="all">All three</option></select></div>
+ <button class="primary" id="saveLib" title="Save the part into your library folder for the tools chosen under Output">Save to library</button>
+ <button id="zip">Export .zip</button>
+ <button id="setBtn" title="Settings">Settings</button>
+ <button class="pnl" id="tglR" title="Part and package panel" aria-controls="rightPanel" aria-expanded="false">Part ☰</button>
+</header>
+<div class="ws">
+ <div class="scrim" id="scrim"></div>
+ <aside class="left" id="leftPanel"><button class="colbtn" id="colL" data-label="Datasheet" title="Minimize this panel" aria-expanded="true">«</button>
+  <div class="sec"><h3>DATASHEET</h3>
+   <div class="zone" id="zone" tabindex="0" role="button" aria-label="Open a datasheet PDF"><b id="zoneT">Open datasheet…</b><span id="zoneS">PDF, read on this computer</span></div>
+   <input type="file" id="file" accept="application/pdf" hidden>
+   <div id="pages"></div>
+   <label for="usePages" class="note" style="display:block;margin-top:8px">Pages to use <span style="opacity:.7">(empty = found automatically)</span></label>
+   <input id="usePages" placeholder="e.g. 17, 62-64" autocomplete="off" title="For datasheets with several packages or versions (QFN and LQFP, SMD and through-hole …): the pages with the pin table and the drawing of the package you want. Only these pages are read for pins, package and land pattern.">
+   <p class="note" id="usePagesNote" hidden></p>
+   <div id="pkgPick" hidden><p class="note" style="margin:8px 0 4px">Package to extract <span style="opacity:.7">(several on these pages)</span></p><div class="pkgchips" id="pkgChips"></div><p class="note" id="pkgPickNote" hidden></p></div></div>
+  <div class="sec"><h3>EXTRACTION</h3>
+   <ol class="steps"><li id="s1">Read the PDF</li><li id="s2">Find pinout, package, land pattern</li><li id="s3">Extract values</li><li id="s4">Build and check</li></ol>
+   <div class="live" id="live"></div><p class="note" id="aiNote">Checking Claude options…</p></div>
+  <div class="sec" id="manual" hidden><h3>COPY / PASTE WITH A CHAT</h3>
+   <p class="note">1. Copy the prompt into claude.ai or ChatGPT and attach the same PDF. 2. Paste the whole answer here (the JSON is found in it).</p>
+   <div style="display:flex;gap:6px;margin-top:8px"><button id="copyPrompt">Copy prompt</button><button class="primary" id="applyJson">Use pasted JSON</button></div>
+   <textarea id="pasteJson" rows="6" style="margin-top:8px" placeholder='{"name": ...}'></textarea></div>
+ </aside>
+ <main class="center">
+  <div class="ctabs" id="ctabs"><button data-v="fpv" class="on">Footprint</button><button data-v="symv">Symbol</button><button data-v="v3dv">3D</button><button id="cmpBtn" class="cmpbtn" title="Show the datasheet page next to the view" disabled>Datasheet page ◨</button></div>
+  <div class="stage"><div class="splitbar" id="splitBar" hidden title="Drag to resize, double-click to reset"></div><div class="splitbar" id="splitBar2" hidden title="Drag to resize, double-click to reset"></div><div class="splitbar" id="cmpBar" hidden title="Drag to resize the datasheet, double-click to reset"></div>
+   <div id="cmp" hidden><div class="cmphead"><span id="cmpLab">Datasheet</span><span style="flex:1"></span>
+    <button id="cmpPrev" title="Previous page">◀</button><input id="cmpPage" type="number" min="1" title="Page"><button id="cmpNext" title="Next page">▶</button>
+    <select id="cmpWheel" title="What the mouse wheel does on the datasheet"><option value="page">Wheel: pages · Ctrl+wheel: zoom</option><option value="zoom">Wheel: zoom</option></select><button id="cmpOut" title="Zoom out">−</button><button id="cmpIn" title="Zoom in">+</button><button id="cmpFit" title="Fit width">Fit</button><button id="cmpClose" title="Close">✕</button></div>
+    <div id="cmpBody"><img id="cmpImg" alt="Datasheet page" draggable="false"></div></div>
+   <div class="view on" id="fpv"><div class="board"><svg id="fp" role="img" aria-label="Footprint"></svg>
+    <div class="viewsw" id="viewsw"><button data-v="0" class="on">Top (PCB)</button><button data-v="1">Bottom ↕</button><button data-v="2">Bottom ↔</button><button id="fpFit" title="Fit to view (or double-click)" style="margin-left:6px">Fit</button><button id="ovBtn" hidden title="Put a datasheet page under the pads to compare them" style="margin-left:6px">Overlay datasheet</button></div>
+    <div class="ovbar" id="ovBar" hidden><select id="ovPage" aria-label="Datasheet page"></select><label>Opacity <input type="range" id="ovOp" min="10" max="90" step="5" value="50"></label><button id="ovAlign" title="Click pad 1, then the marked far pad on the drawing">Align by 2 pads</button><button id="ovMove" title="Drag the page, scale it with the wheel, nudge it with the arrow keys">Move page</button><button id="ovRot" title="Turn the page 90°">Rotate 90°</button><button id="ovOff" title="Hide the overlay">Hide</button><span id="ovStat"></span></div>
+    <div class="legend"><span><i style="background:#d9ac45"></i>Copper</span><span><i style="background:#f4f4ef"></i>Silkscreen</span><span><i style="background:#9fb7aa"></i>Fab</span><span><i style="background:#e04bd6"></i>Courtyard</span></div></div></div>
+   <div class="view" id="symv"><div class="sheetwrap"><div class="utabs" id="unitTabs"></div><div class="sheet"><svg id="sym" role="img" aria-label="Symbol"></svg></div></div></div>
+   <div class="view" id="v3dv"><div class="board" style="background-image:none;background:radial-gradient(120% 100% at 50% 0%,#20242a,#121417)"><canvas id="v3dc" hidden style="position:absolute;left:0;top:0;pointer-events:none"></canvas><svg id="v3d" role="img" aria-label="3D model" style="cursor:grab;touch-action:none;position:relative"></svg>
+    <div class="v3dtools"><div class="viewsw" id="camsw"><button data-c="iso" class="on">Iso</button><button data-c="top">Top</button><button data-c="front">Front</button><button data-c="side">Side</button><button data-c="bottom" title="From below: the pads and leads as they touch the board">Bottom</button></div><label class="chk3d" title="Show the silkscreen on the board"><input type="checkbox" id="silk3d" checked> Silkscreen</label></div>
+    <div class="legend"><span>Drag to rotate</span></div></div></div>
+   <div class="view" id="filev"><div class="filesview"><div class="tabs" id="tabs"><button data-t="mod" data-tool="kicad" class="on">.kicad_mod</button><button data-t="sym" data-tool="kicad">.kicad_sym</button><button data-t="pcb" data-tool="altium">GeneratePcbLib.pas</button><button data-t="sch" data-tool="altium">GenerateSchLib.pas</button><button data-t="ail" data-tool="allegro">Allegro .il</button><button data-t="json">spec.json</button></div><pre id="out"></pre><div><button id="copy">Copy this file</button></div></div></div>
+   <div class="empty" id="empty"><div class="card" id="emptyCard" tabindex="0" role="button"><svg viewBox="0 0 64 64" fill="none" stroke="#3d8bfd" stroke-width="3"><path d="M18 6h20l12 12v40H18z"/><path d="M38 6v12h12"/><path d="M34 46V28m-8 8 8-8 8 8"/></svg>
+    <h2 id="emptyH">Open a datasheet</h2><p id="emptyP">Drop a PDF here or click to choose one. PinNPad finds the pinout and package, then builds the symbol and footprint.</p><button id="emptyBlank">Or start a blank part</button></div></div>
+  </div>
+  <div class="msgs"><div><h3>CHECKS</h3><div class="warn" id="warn"></div></div><div><h3>MEASUREMENTS</h3><div class="nums" id="nums"></div></div></div>
+ </main>
+ <aside class="right" id="rightPanel"><button class="colbtn" id="colR" data-label="Part and package" title="Minimize this panel" aria-expanded="true">»</button>
+  <div class="sec"><h3>PART</h3><div class="partname" id="revT">No part loaded</div>
+   <label for="pMpn">Manufacturer part number (MPN)</label><input id="pMpn" autocomplete="off">
+   <label for="pMfr">Manufacturer</label><input id="pMfr" autocomplete="off">
+   <label for="pVal">Value</label><input id="pVal" autocomplete="off" placeholder="e.g. 10k, 100nF, or the part number">
+   <label for="pDesc">Description</label><input id="pDesc" autocomplete="off">
+   <label for="pUrl">Datasheet URL</label><input id="pUrl" autocomplete="off" placeholder="https://…">
+   <label for="pCat">Category</label><input id="pCat" list="catList" autocomplete="off" placeholder="choose or type"><datalist id="catList"><option value="Resistors"><option value="Capacitors"><option value="Inductors"><option value="Ferrites"><option value="Diodes"><option value="Schottky Diodes"><option value="Zener Diodes"><option value="TVS Diodes"><option value="LEDs"><option value="MOSFET N-Channel"><option value="MOSFET P-Channel"><option value="BJT"><option value="MCU"><option value="MPU"><option value="Power"><option value="Analog"><option value="Interface"><option value="Memory"><option value="Sensors"><option value="RF and Modules"><option value="Connectors"><option value="Crystals and Oscillators"><option value="Protection"><option value="Logic"><option value="Other"></datalist>
+   <div id="pExtra"></div>
+   <div class="xadd"><input id="pAddName" list="paramSuggest" placeholder="Add a parameter, e.g. Voltage" autocomplete="off"><button id="pAddBtn" title="Add this parameter (kept for every part)">+ Add</button></div>
+   <datalist id="paramSuggest"><option value="Voltage"><option value="Current"><option value="Power"><option value="Tolerance"><option value="Temperature range"><option value="Supplier"><option value="Supplier PN"><option value="Manufacturer 2"><option value="MPN 2"><option value="Lifecycle"><option value="RoHS"><option value="Mounting"><option value="Notes"></datalist>
+   <button id="paramBtn" class="link" style="margin-top:6px">Parameters… (rename, hide, delete)</button></div>
+  <div class="sec" data-ctx="fp 3d"><h3>PACKAGE</h3>
+   <div id="famLocked" hidden><div class="famline"><span id="famName"></span><small>from datasheet</small></div>
+    <button id="famUnlock" class="link">Change package type…</button></div>
+   <div id="famWrap"><label for="fam">Family</label><select id="fam"></select>
+   <label for="preset">Preset</label><select id="preset"></select></div>
+   <div id="fields"></div>
+   <label for="keepout">Keep-out areas (antenna clearance)</label><textarea id="keepout" spellcheck="false" style="min-height:44px" placeholder="x1 y1 x2 y2 per line, mm, same coordinates as the pads"></textarea><p class="note" id="keepoutNote">No copper, tracks or vias on any layer. Written to KiCad (rule area), Altium (keep-out layer) and Allegro (route and via keep-out).</p>
+   <label for="silkMode">Silkscreen</label><select id="silkMode"><option value="body">Body outline (IPC-7351)</option><option value="all">Around the whole part (connectors, modules)</option></select>
+   <label for="naming">Footprint naming</label><select id="naming"><option value="ipc">IPC-7351 (e.g. SOIC127P600X175-8N)</option><option value="desc">Descriptive (e.g. SOIC-8_3.9x4.9mm_P1.27mm)</option></select>
+   <label>IPC density</label><div class="seg" id="dens"><button data-d="A">A most</button><button data-d="B" class="on">B nominal</button><button data-d="C">C least</button></div></div>
+  <div class="sec" data-ctx="sym"><h3>SYMBOL</h3>
+   <div id="symTwrap"><label for="symT">Type</label><select id="symT"><option value="box">IC box</option><option value="TP">Test point</option>
+<optgroup label="Passives"><option>R</option><option value="POT">Potentiometer / trimmer</option><option>C</option><option value="C_pol">Polarized C</option><option>L</option><option value="FB">Ferrite bead</option><option value="CMC">Common-mode choke (4 pins)</option><option value="XFMR">Transformer (4 pins)</option><option value="XTAL">Crystal (2 pins)</option><option value="XTAL4">Crystal with case pins (4 pins)</option></optgroup>
+<optgroup label="Protection"><option value="FUSE">Fuse</option><option value="PTC">PTC (resettable fuse / PTC thermistor)</option><option value="NTC">NTC thermistor</option><option value="MOV">Varistor (MOV)</option><option value="GDT">Gas discharge tube (GDT)</option><option value="D_TVS">TVS diode, unidirectional</option><option value="D_TVS_BI">TVS diode, bidirectional</option></optgroup>
+<optgroup label="Diodes"><option value="D">Diode (rectifier / signal)</option><option value="D_SCH">Schottky diode</option><option value="D_Z">Zener diode</option><option>LED</option><option value="D_PHOTO">Photodiode</option><option value="BRIDGE">Bridge rectifier (4 pins)</option></optgroup>
+<optgroup label="Transistors and thyristors"><option value="NMOS">N-channel MOSFET</option><option value="PMOS">P-channel MOSFET</option><option value="NPN">NPN transistor</option><option value="PNP">PNP transistor</option><option value="NJFET">N-channel JFET</option><option value="PJFET">P-channel JFET</option><option value="IGBT">IGBT</option><option value="SCR">Thyristor (SCR)</option><option value="TRIAC">TRIAC</option></optgroup>
+<optgroup label="Other"><option value="OPTO">Optocoupler (4 pins)</option><option value="SW_PUSH">Push-button (2 or 4 pins)</option><option value="BAT">Battery / cell</option><option value="BUZZER">Buzzer</option></optgroup></select><div id="ledWrap" style="margin-top:6px"><label for="ledColor">LED colour</label><select id="ledColor"><option value="">not set</option><option>red</option><option>green</option><option>blue</option><option>yellow</option><option>orange</option><option>amber</option><option>white</option><option>warm white</option><option>yellow-green</option><option>pink</option><option>purple</option><option>uv</option><option>ir</option></select></div><label id="bdWrap" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="bodyDiode" checked style="width:auto"> Body diode (MOSFET)</label></div>
+   <div id="symModeWrap"><label for="symMode">Pin arrangement</label><select id="symMode"><option value="ds" selected>Datasheet sides, PinNPad spacing</option><option value="pkg">Like the package pinout</option><option value="func">Functional (in left, out right)</option><option value="draw">Datasheet drawing, with the inside graphics</option><option value="drawpins">Datasheet drawing, pins only</option></select>
+    <div id="drawWrap" style="margin:6px 0 10px"><div style="display:flex;gap:6px;align-items:center"><button id="drawAI" type="button" style="flex:1" title="Copies the symbol drawing from the datasheet page">Draw it like the datasheet</button><input id="drawPage" type="number" min="1" placeholder="page" title="Page of the block diagram (empty = found automatically)" style="width:64px"></div><label style="display:flex;gap:6px;align-items:center;margin-top:6px" title="After drawing, the AI compares PinNPad's picture of the symbol with the datasheet and corrects what differs (takes about twice as long)"><input type="checkbox" id="drawCheck" checked style="width:auto"> Check and correct against the datasheet (second look)</label><label for="drawSize" style="margin-top:6px">Drawing size</label><select id="drawSize"><option value="100" selected>Compact (smallest that keeps every detail readable)</option><option value="200">Normal (2×)</option><option value="300">Large (3×)</option></select><p class="note" id="drawNote"></p></div>
+    <label for="symSplit">Split into parts</label><select id="symSplit"><option value="48">Automatic (over 48 pins)</option><option value="0">Always</option><option value="off">Never</option></select></div>
+   <label for="pins">Pins: number name type side group</label><textarea id="pins" rows="12" spellcheck="false"></textarea>
+   <p class="note">Sides L R T B. Active-low: NAME#.</p></div>
+  <div class="sec" data-ctx="3d"><h3>3D MODEL</h3><label for="t3c">Generic 3D: lead / terminal thickness (mm)</label><input id="t3c" type="number" step="0.01" value="0.2" inputmode="decimal">
+   <label>Model</label><div style="display:flex;gap:6px"><button id="stepPick" title="STEP, OBJ, IGES or Parasolid (.x_t / .x_b)">Import 3D model…</button><button id="stepClear" hidden>Use Generic 3D</button></div>
+   <input type="file" id="stepFile" accept=".step,.stp,.obj,.igs,.iges,.x_t,.x_b,.STEP,.STP,.OBJ,.IGS,.IGES,.X_T,.X_B" hidden>
+   <div id="stepAdj" hidden><p class="note" id="stepInfo"></p><div id="viewerBox" hidden><p class="note" id="viewerMsg">Only the outline is shown: the STEP viewer is not installed yet.</p><button id="viewerInstall">Install STEP viewer (one time, ~16 MB)</button></div>
+    <label>Rotate X / Y / Z (degrees)</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"><input id="srx" type="number" step="90" value="0"><input id="sry" type="number" step="90" value="0"><input id="srz" type="number" step="90" value="0"></div>
+    <label>Offset X / Y / Z (mm)</label><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"><input id="sox" type="number" step="0.05" value="0"><input id="soy" type="number" step="0.05" value="0"><input id="soz" type="number" step="0.05" value="0"></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button id="stepAuto">Auto-align</button><button id="stepRz">Rotate Z +90°</button></div></div>
+   <p class="note">Generic 3D is built from the package values (body, height, leads or balls). Or import the manufacturer's model: STEP for every tool; OBJ is converted to STEP; IGES is used by KiCad; Parasolid (.x_t/.x_b) by Altium. A tool that cannot read the file gets the generic model.</p></div>
+  <div class="sec keep"><h3>LIBRARY</h3>
+   <label for="saveDir">Library folder</label><input id="saveDir" placeholder="C:\Users\you\Documents\Libraries\PinNPad">
+   <label for="libName">Library name</label><input id="libName" value="PinNPad">
+   <div class="toolblk" data-tools="kicad"><h4>KiCad</h4>
+    <label class="chkl"><input type="checkbox" id="kicadAuto" checked> Add the library to KiCad (library tables)</label>
+    <p class="note" id="kicadNote">KiCad: checking…</p>
+    <label for="pcmVer">Package for colleagues (Plugin and Content Manager)</label><select id="pcmVer"><option value="10">KiCad 10</option><option value="9" selected>KiCad 9</option><option value="8">KiCad 8</option><option value="7">KiCad 7</option></select><button id="pcmBtn" style="width:100%;margin-top:6px" title="A .zip for KiCad's Plugin and Content Manager (Install from File), e.g. to give the library to colleagues">Export KiCad package (.zip)</button></div>
+   <div class="toolblk" data-tools="altium"><h4>Altium</h4>
+    <p class="note">Saved parts wait in the <b>PinNPad Loader</b> in Altium: select the part and click ADD TO DESIGN. The Library list shows which parts are added.</p></div>
+   <div class="toolblk" data-tools="allegro"><h4>Allegro / OrCAD PCB</h4>
+    <label class="selrow" title="OrCAD X PCB asks for the design parameters when a footprint is created and loads SKILL only at start: PinNPad handles both when OrCAD is chosen">Cadence product <select id="allegroProduct"><option value="allegro">Allegro PCB Designer</option><option value="orcad">OrCAD X PCB</option></select></label>
+    <label class="chkl" title="Runs the Cadence Padstack Editor and PCB Editor installed on this computer and keeps only the .pad, .dra, .psm and .step files"><input type="checkbox" id="allegroBuild" checked> Open my Allegro / OrCAD and make .pad, .dra, .psm</label>
+    <label class="chkl" id="allegroKeepL" title="Allegro saves the footprint straight into the library folder and stays open on it, zoomed to the footprint"><input type="checkbox" id="allegroKeep" checked> Keep Allegro open after saving</label>
+    <p class="note">Footprint: made by Send to Allegro. Schematic symbol: saved as <code>capture/&lt;part&gt;.xml</code>; make the .olb yourself in OrCAD Capture with File › Import › Library XML.</p>
+    <p class="note" id="allegroNote">Allegro: checking…</p></div></div>
+ </aside>
+</div>
+<footer><span id="status">Ready</span><p id="dlNote"></p></footer>
+<div class="viewmenu" id="viewMenu" role="menu" hidden></div>
+<div class="modal" id="aboutDlg" role="dialog" aria-labelledby="aboutTitle"><div class="box aboutbox"><div class="abouthead"><h2 id="aboutTitle">About PinNPad Studio</h2><button id="aboutClose">Close</button></div><iframe id="aboutFrame" title="About PinNPad Studio and licences"></iframe></div></div>
+<div class="modal" id="askDlg" role="alertdialog" aria-labelledby="askMsg" style="z-index:80"><div class="box" style="width:min(460px,92vw)"><p id="askMsg" style="white-space:pre-line;margin:0 0 16px;line-height:1.45"></p>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button id="askNo">Cancel</button><button class="primary" id="askYes">OK</button></div></div></div>
+<div class="modal" id="findDlg" role="dialog" aria-labelledby="findTitle"><div class="box" style="width:min(760px,95vw)"><h2 id="findTitle">Find a datasheet</h2>
+ <div class="findrow"><input id="findQ" placeholder="Part number, e.g. STSPIN230" autocomplete="off"><button class="primary" id="findGo">Search</button><button id="findClear" title="Empty the search and the results">Clear</button></div>
+ <p class="note" id="findNote">Searches Mouser and DigiKey (free keys in Settings) and LCSC first, about 2 seconds; only if none of them has the part, the AI chosen under Extraction searches the web (usually 10–30 seconds). A part number searched again today is answered at once.</p>
+ <div id="findRes" class="findres"></div>
+ <label for="findUrl">Or paste a datasheet link</label><div class="findrow"><input id="findUrl" placeholder="https://…/datasheet.pdf" autocomplete="off"><button id="findUrlGo">Download</button><button id="findUrlClear" title="Empty the link">Clear</button></div>
+ <label class="chkl"><input type="checkbox" id="findAuto" checked> Extract right after downloading</label>
+ <p class="note">A downloaded PDF stays while you work on the part and is deleted when you move on (another part or closing Studio). Its link stays in the part's Datasheet URL. A pasted link starts a new part: the part number comes from the datasheet.</p>
+ <div style="display:flex;margin-top:12px"><span class="grow"></span><button id="findClose">Close</button></div></div></div>
+<div class="modal" id="settings"><div class="box"><h2>Settings</h2>
+ <label for="apikey">Anthropic API key (only for "Claude API key" extraction, billed separately)</label><input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-...">
+ <label for="model">API model</label><input id="model">
+ <h3 style="margin:14px 0 2px;font-size:13px">Datasheet search (optional)</h3>
+ <label for="mouserKey">Mouser API key <b id="mouserSet" class="note"></b></label><input id="mouserKey" type="password" autocomplete="off" placeholder="not set">
+ <label for="dkId">DigiKey client ID <b id="dkSet" class="note"></b></label><input id="dkId" autocomplete="off" placeholder="not set">
+ <label for="dkSecret">DigiKey client secret</label><input id="dkSecret" type="password" autocomplete="off" placeholder="not set">
+ <label for="findAI">AI for the web search</label><select id="findAI"><option value="haiku">Claude (fast)</option><option value="sonnet">Claude Sonnet</option><option value="codex">ChatGPT</option></select>
+ <div style="display:flex;gap:6px;margin-top:14px"><button id="aiSetupBtn">AI connections…</button><button id="quitBtn" title="Stop the Studio program (the page stops working)">Quit Studio</button><button id="aboutBtn" type="button">About &amp; licences</button><span class="grow"></span><button id="closeSet">Cancel</button><button class="primary" id="saveSet">Save</button></div>
+ <p class="note" style="margin:10px 0 0;text-align:right">PinNPad by Md. Abu Sakib Mozumder · <a href="https://github.com/abusakib" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/this-is-sakib/" target="_blank" rel="noopener">LinkedIn</a></p></div></div>
+<div class="modal" id="aiDlg" role="dialog" aria-labelledby="aiTitle"><div class="box" style="width:min(620px,94vw)"><h2 id="aiTitle">Connect an AI (optional)</h2>
+ <p class="note" style="margin-top:0">PinNPad reads datasheets with an AI you already use. Install one or both, then sign in. Sign-in happens in your browser on Anthropic's or OpenAI's own page: PinNPad never sees your password or account.</p>
+ <div class="aicard"><div><b>Claude Code</b><small>Uses your Claude Pro or Max plan. No extra cost.</small><span class="aist" id="stClaude">checking…</span></div>
+  <div class="aibtns"><button data-ai="claude/install">Install</button><button data-ai="claude/login">Sign in</button></div></div>
+ <div class="aicard"><div><b>ChatGPT Codex</b><small>Uses your ChatGPT plan (Plus, Pro, Business…).</small><span class="aist" id="stCodex">checking…</span></div>
+  <div class="aibtns"><button data-ai="codex/install">Install</button><button data-ai="codex/login">Sign in</button></div></div>
+ <p class="note" id="aiHint">Install opens a window with the official installer, then the sign-in. Follow the steps there; this list updates by itself.</p>
+ <p class="note">No AI? Skip this. You can still copy the prompt into claude.ai or chatgpt.com, use offline mode, or make parts without a datasheet. Change this later in Settings › AI connections.</p>
+ <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px"><button id="aiSkip">Skip for now</button><button class="primary" id="aiDone">Done</button></div></div></div>
+<div id="libDlg" hidden><div class="libbox"><div class="libhead"><b>Library</b><span id="libFolder" class="note" style="flex:1;margin:0 10px"></span>
+ <input id="libSearch" placeholder="Search name, MPN, manufacturer, category…" style="width:260px"><button id="libClose">✕</button></div>
+ <div class="libscroll"><table id="libTable"><thead><tr><th>Part</th><th>MPN</th><th>Manufacturer</th><th>Category</th><th>Footprint</th><th class="altcol">Altium</th><th>Saved</th><th></th></tr></thead><tbody></tbody></table></div>
+ <p class="note" style="margin:8px 12px">Open loads a part back into Studio to change it; save it again, then in Altium tick <i>Replace parts</i> in the loader ("Replace parts that are already in the libraries"). Remove only clears PinNPad's record and waiting files: your Altium and KiCad libraries are not changed.</p></div></div>
+<div id="paramDlg" hidden><div class="libbox" style="max-width:640px"><div class="libhead"><b>Part parameters</b><span class="note" style="flex:1;margin:0 10px">Used for every part. Names are written to KiCad and Altium.</span><button id="paramClose">✕</button></div>
+ <div class="libscroll"><table id="paramTable"><thead><tr><th>Parameter</th><th>Name in your library</th><th>Write</th><th></th></tr></thead><tbody id="paramRows"></tbody></table></div>
+ <div style="display:flex;gap:6px;margin:10px 12px"><input id="paramNew" list="paramSuggest" placeholder="New parameter name" style="flex:1"><button id="paramAdd">+ Add</button><span class="grow"></span><button id="paramSave" class="pri">Save</button></div>
+ <p class="note" style="margin:0 12px 10px">KiCad keeps its own fields Value, Datasheet and Description under those names; all other names are used as you type them. Unticked parameters are not written.</p></div></div>
+<script src="js/ui/util.js"></script>
+<script src="js/geometry/ipc.js"></script>
+<script src="js/exporters/altium-templates.js"></script>
+<script src="js/state.js"></script>
+<script src="js/geometry/padshapes.js"></script>
+<script src="js/geometry/families.js"></script>
+<script src="js/geometry/connectors.js"></script>
+<script src="js/geometry/footprint.js"></script>
+<script src="js/symbols/symbol.js"></script>
+<script src="js/symbols/symdraw.js"></script>
+<script src="js/ui/panzoom.js"></script>
+<script src="js/ui/overlay.js"></script>
+<script src="js/exporters/writers.js"></script>
+<script src="js/models/model3d.js"></script>
+<script src="js/models/step-writer.js"></script>
+<script src="js/exporters/allegro.js"></script>
+<script src="js/exporters/capture.js"></script>
+<script src="js/geometry/verify.js"></script>
+<script src="js/models/view3d.js"></script>
+<script src="js/ui/update.js"></script>
+<script src="js/extraction/pdf.js"></script>
+<script src="js/ui/params.js"></script>
+<script src="js/extraction/apply.js"></script>
+<script src="js/extraction/extract.js"></script>
+<script src="js/extraction/offline.js"></script>
+<script src="js/ui/native.js"></script>
+<script src="js/ui/library.js"></script>
+<script src="js/ui/splitview.js"></script>
+<script src="js/ui/setup.js"></script>
+<script src="js/main.js"></script>
+<script src="js/ui/kicad.js"></script>
+<script src="js/extraction/find.js"></script>
+</body></html>

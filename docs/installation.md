@@ -45,7 +45,7 @@ Claude Code and Codex stay installed (they are separate programs); remove them a
 
 | | |
 |---|---|
-| Operating system | Windows 10/11 (Studio also runs on macOS/Linux with `python -m app`; the Altium Loader is Windows only) |
+| Operating system | Windows 10/11 (Studio also runs on macOS/Linux with `python -m pinnpad`; the Altium Loader is Windows only) |
 | Python | 3.12 or 3.13, 64-bit ([python.org](https://www.python.org/downloads/)); tick *Add python.exe to PATH* |
 | Internet | Once, for the first start (Python packages). Afterwards only for online AI options |
 | Altium Designer | Optional. AD 26.1.1 or newer recommended |
@@ -58,17 +58,24 @@ Claude Code and Codex stay installed (they are separate programs); remove them a
    git clone https://github.com/abusakib/PinNPad.git
    ```
 2. Put the folder where it should stay, for example `D:\PCB\PinNPad`.
-   Avoid moving it later: the Python environment inside `Studio\.venv` breaks when moved
+   Avoid moving it later: the Python environment inside `.venv` breaks when moved
    (delete `.venv` after a move and start Studio again).
-3. Double-click `Studio\Start PinNPad Studio.bat`.
+3. On Windows, double-click `scripts\start_studio.bat`. On macOS or Linux, run these commands from the repository root:
 
-The first start creates `Studio\.venv` and installs:
+   ```sh
+   python3 -m venv .venv
+   .venv/bin/python -m pip install -e .
+   .venv/bin/python -m pinnpad
+   ```
+
+The Windows launcher creates `.venv` on first start. The development install uses the dependencies in `pyproject.toml`:
 
 | Package | Used for |
 |---|---|
 | `flask` | the local server |
 | `pdfplumber` | reading datasheet text and tables |
 | `pypdfium2` | page images of the datasheet |
+| `pywebview` | desktop window |
 | `cascadio`, `numpy` | optional: real 3D preview of imported STEP files (OpenCASCADE) |
 
 If `cascadio` cannot be installed, everything still works; imported STEP files are then shown
@@ -76,7 +83,7 @@ as an outline box. You can install it later with the **Install STEP viewer** but
 3D MODEL panel, or:
 
 ```
-Studio\.venv\Scripts\python.exe -m pip install cascadio numpy
+.venv\Scripts\python.exe -m pip install cascadio numpy
 ```
 
 ## Optional: AI tools
@@ -84,7 +91,7 @@ Studio\.venv\Scripts\python.exe -m pip install cascadio numpy
 You only need one of these, and none are required. See [extraction.md](extraction.md).
 
 The easiest way: Studio › *Settings › AI connections* › **Install** / **Sign in**. It runs
-PinNPad's setup scripts (`Studio/app/tools/install-claude.ps1`, `install-codex.ps1`) in a PowerShell
+PinNPad's setup scripts (`src/pinnpad/resources/ai_setup/install-claude.ps1`, `install-codex.ps1`) in a PowerShell
 window. They work in the Windows PowerShell 5.1 every Windows 10/11 PC has. Codex's official
 `install.ps1` needs PowerShell 7, so without it the script downloads the official Windows release
 from github.com/openai/codex into `%LOCALAPPDATA%\Programs\Codex`. Or install them yourself:
@@ -105,7 +112,7 @@ Neither needs Node.js. (npm also works: `npm.cmd install -g @openai/codex`.)
 
 ### Update
 
-Download the new version and replace the `Studio` and `Altium Loader` folders. Keep your own
+Download the new version and update the checkout or extract the new source archive into a fresh folder. Keep your own
 `PinNPad_config.ini`. Your libraries are not inside the program folder and are not touched.
 
 ### Uninstall
